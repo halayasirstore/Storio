@@ -1,0 +1,320 @@
+import { useState } from 'react';
+import { BookOpen, Sparkles, Target, Trophy, TrendingUp, ChevronRight, Book, Zap } from 'lucide-react';
+import { useAppStore } from './store';
+import StoryReader from './components/StoryReader';
+import VocabularyExercise from './components/VocabularyExercise';
+import { Story } from './types';
+
+type View = 'home' | 'stories' | 'reader' | 'exercises' | 'progress';
+
+function App() {
+  const [currentView, setCurrentView] = useState<View>('home');
+  const [selectedStory, setSelectedStory] = useState<Story | null>(null);
+  const { stories, userProgress } = useAppStore();
+
+  const handleStorySelect = (story: Story) => {
+    setSelectedStory(story);
+    setCurrentView('reader');
+  };
+
+  const handleExerciseStart = (story: Story) => {
+    setSelectedStory(story);
+    setCurrentView('exercises');
+  };
+
+  const handleCloseReader = () => {
+    setCurrentView('stories');
+    setSelectedStory(null);
+  };
+
+  const handleCloseExercise = () => {
+    setCurrentView('stories');
+    setSelectedStory(null);
+  };
+
+  // Render Story Reader
+  if (currentView === 'reader' && selectedStory) {
+    return <StoryReader story={selectedStory} onClose={handleCloseReader} />;
+  }
+
+  // Render Vocabulary Exercise
+  if (currentView === 'exercises' && selectedStory) {
+    return <VocabularyExercise story={selectedStory} onClose={handleCloseExercise} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" dir="ltr">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 cursor-pointer" onClick={() => setCurrentView('home')}>
+              <BookOpen className="w-8 h-8 text-blue-600" />
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Storio
+              </h1>
+            </div>
+            <nav className="flex gap-6">
+              <button
+                onClick={() => setCurrentView('home')}
+                className={`px-4 py-2 transition-colors ${
+                  currentView === 'home' ? 'text-blue-600 font-semibold' : 'text-gray-700 hover:text-blue-600'
+                }`}
+              >
+                Home
+              </button>
+              <button
+                onClick={() => setCurrentView('stories')}
+                className={`px-4 py-2 transition-colors ${
+                  currentView === 'stories' ? 'text-blue-600 font-semibold' : 'text-gray-700 hover:text-blue-600'
+                }`}
+              >
+                Stories
+              </button>
+              <button
+                onClick={() => setCurrentView('progress')}
+                className={`px-4 py-2 transition-colors ${
+                  currentView === 'progress' ? 'text-blue-600 font-semibold' : 'text-gray-700 hover:text-blue-600'
+                }`}
+              >
+                Progress
+              </button>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      {/* Home View */}
+      {currentView === 'home' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center mb-16">
+            <h2 className="text-5xl font-bold text-gray-900 mb-6">
+              Learn English Through
+              <span className="block bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Engaging Stories
+              </span>
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8" dir="rtl">
+              تعلم الإنجليزية من خلال قصص ممتعة مع ترجمة عربية فورية وتمارين تفاعلية لبناء المفردات
+            </p>
+            <button
+              onClick={() => setCurrentView('stories')}
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-lg font-semibold rounded-xl hover:shadow-lg transform hover:-translate-y-1 transition-all"
+            >
+              Start Learning Now
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Features Grid */}
+          <div className="grid md:grid-cols-3 gap-8 mb-16">
+            <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                <BookOpen className="w-6 h-6 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Interactive Stories</h3>
+              <p className="text-gray-600" dir="rtl">
+                قصص تفاعلية مع ترجمة فورية للعربية
+              </p>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+              <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                <Sparkles className="w-6 h-6 text-purple-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Vocabulary Building</h3>
+              <p className="text-gray-600" dir="rtl">
+                تمارين تفاعلية لبناء المفردات
+              </p>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
+              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                <Target className="w-6 h-6 text-green-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Track Progress</h3>
+              <p className="text-gray-600" dir="rtl">
+                تتبع تقدمك وإنجازاتك
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Stats */}
+          <div className="grid md:grid-cols-4 gap-6">
+            <div className="bg-white p-6 rounded-xl shadow-md text-center">
+              <div className="text-4xl font-bold text-blue-600 mb-2">{stories.length}</div>
+              <div className="text-gray-600">Stories Available</div>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-md text-center">
+              <div className="text-4xl font-bold text-purple-600 mb-2">
+                {stories.reduce((acc, story) => acc + story.vocabulary.length, 0)}
+              </div>
+              <div className="text-gray-600">Vocabulary Words</div>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-md text-center">
+              <div className="text-4xl font-bold text-green-600 mb-2">3</div>
+              <div className="text-gray-600">Exercise Types</div>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-md text-center">
+              <div className="text-4xl font-bold text-orange-600 mb-2">100%</div>
+              <div className="text-gray-600">Free to Use</div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Stories View */}
+      {currentView === 'stories' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Choose Your Story</h2>
+            <p className="text-lg text-gray-600" dir="rtl">اختر قصتك</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {stories.map((story) => (
+              <div
+                key={story.id}
+                className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2 overflow-hidden"
+              >
+                <div className={`h-2 ${
+                  story.level === 'beginner' ? 'bg-green-500' :
+                  story.level === 'intermediate' ? 'bg-yellow-500' :
+                  'bg-red-500'
+                }`} />
+                
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-2xl font-bold text-gray-900 mb-1">{story.title}</h3>
+                      <p className="text-lg text-gray-600" dir="rtl">{story.titleAr}</p>
+                    </div>
+                    {story.completed && (
+                      <div className="bg-green-100 p-2 rounded-full">
+                        <Trophy className="w-5 h-5 text-green-600" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex gap-2 mb-4">
+                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                      story.level === 'beginner' ? 'bg-green-100 text-green-700' :
+                      story.level === 'intermediate' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
+                    }`}>
+                      {story.level}
+                    </span>
+                    <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold">
+                      {story.category}
+                    </span>
+                  </div>
+
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+                    {story.content.substring(0, 150)}...
+                  </p>
+
+                  <div className="flex items-center justify-between text-sm text-gray-500 mb-6">
+                    <span>{story.vocabulary.length} words</span>
+                    <span>{Math.ceil(story.content.split(' ').length / 200)} min read</span>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleStorySelect(story)}
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      <Book className="w-4 h-4" />
+                      Read Story
+                    </button>
+                    <button
+                      onClick={() => handleExerciseStart(story)}
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    >
+                      <Zap className="w-4 h-4" />
+                      Practice
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Progress View */}
+      {currentView === 'progress' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Your Progress</h2>
+            <p className="text-lg text-gray-600" dir="rtl">تقدمك</p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-8 rounded-2xl shadow-xl text-white">
+              <Trophy className="w-12 h-12 mb-4 opacity-80" />
+              <div className="text-5xl font-bold mb-2">{userProgress.totalPoints}</div>
+              <div className="text-blue-100 text-lg">Total Points</div>
+            </div>
+
+            <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-8 rounded-2xl shadow-xl text-white">
+              <BookOpen className="w-12 h-12 mb-4 opacity-80" />
+              <div className="text-5xl font-bold mb-2">{userProgress.storiesCompleted.length}</div>
+              <div className="text-purple-100 text-lg">Stories Completed</div>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-500 to-green-600 p-8 rounded-2xl shadow-xl text-white">
+              <TrendingUp className="w-12 h-12 mb-4 opacity-80" />
+              <div className="text-5xl font-bold mb-2">{userProgress.vocabularyLearned.length}</div>
+              <div className="text-green-100 text-lg">Words Learned</div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-xl p-8">
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">Story Progress</h3>
+            <div className="space-y-4">
+              {stories.map((story) => {
+                const completed = userProgress.storiesCompleted.includes(story.id);
+                const vocabularyProgress = story.vocabulary.filter(v => 
+                  userProgress.vocabularyLearned.includes(v.word)
+                ).length;
+                const progress = (vocabularyProgress / story.vocabulary.length) * 100;
+
+                return (
+                  <div key={story.id} className="border border-gray-200 rounded-lg p-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h4 className="text-lg font-semibold text-gray-900">{story.title}</h4>
+                        <p className="text-sm text-gray-600" dir="rtl">{story.titleAr}</p>
+                      </div>
+                      {completed && (
+                        <div className="flex items-center gap-2 text-green-600">
+                          <Trophy className="w-5 h-5" />
+                          <span className="font-semibold">Completed</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="mb-2">
+                      <div className="flex items-center justify-between text-sm text-gray-600 mb-1">
+                        <span>Vocabulary Progress</span>
+                        <span>{vocabularyProgress} / {story.vocabulary.length} words</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-3">
+                        <div
+                          className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default App;
